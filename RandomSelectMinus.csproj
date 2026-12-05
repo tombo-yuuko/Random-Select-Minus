@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>RandomSelectMinus</AssemblyName>
+    <RootNamespace>RandomSelectMinus</RootNamespace>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!--
+      The game folder. Defaults to two levels up (repo cloned into <game>\mods_src\RandomSelectMinus).
+      Elsewhere, build with: dotnet build -c Release -p:GameDir="D:\path\to\Slay the Spire 2"
+    -->
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildProjectDirectory)\..\..</GameDir>
+    <GameData>$(GameDir)\data_sts2_windows_x86_64</GameData>
+    <ModOutDir>$(GameDir)\mods\RandomSelectMinus</ModOutDir>
+  </PropertyGroup>
+
+  <!-- Reference the game's own assemblies; never copy them into the mod folder. -->
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(GameData)\sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(GameData)\GodotSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(GameData)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="RandomSelectMinus.json" />
+  </ItemGroup>
+
+  <!--
+    Install: copy only the DLL and the manifest. The game treats EVERY .json in a mod folder as a
+    manifest, so the build's deps.json must never land there.
+  -->
+  <Target Name="InstallMod" AfterTargets="Build">
+    <MakeDir Directories="$(ModOutDir)" />
+    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)\RandomSelectMinus.json" DestinationFolder="$(ModOutDir)" />
+    <Message Importance="high" Text="Installed RandomSelectMinus to $(ModOutDir)" />
+  </Target>
+
+</Project>

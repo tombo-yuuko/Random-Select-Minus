@@ -1,0 +1,11 @@
+{
+  "id": "RandomSelectMinus",
+  "name": "Random Select Minus",
+  "author": "",
+  "description": "Adds a checkbox under each character portrait. The Random pick only rolls between checked characters.",
+  "version": "1.0.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}
