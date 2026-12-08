@@ -1,9 +1,10 @@
 # Random Select Minus
 
-A Slay the Spire 2 mod that adds a tickbox under each character portrait. The **Random** pick only rolls between ticked characters, so you can untick a character to take them out of the random roll.
+A Slay the Spire 2 mod to enhance random selection.  Adds a checkbox under each character portrait in character select, the **Random** pick only rolls between checked characters.  Uncheck a character to remove them from the random roll.
 
-- Works with the Random portrait on the Standard and Blitz character select screens.
-- Adds a Random portrait to the Custom Run screen, which has none in the base game. It's hidden in Dread mode, which can't take a Random character. The Custom Run **Randomize** button also follows the ticks.
+- Works with the Random portrait on the Standard, Blitz, and Custom character select screens.
+- Adds a Random portrait to the Custom Run screen, which has none in the base game. The Custom Run **Randomize** button also follows the checks.
+- Hidden in Dread mode, which can't take a Random character.
 - With everything ticked (or nothing ticked) the game behaves exactly as unmodded.
 - Unticked characters are saved in `%APPDATA%\SlayTheSpire2\mod_configs\RandomSelectMinus.cfg`, so they survive Workshop updates.
 
@@ -21,7 +22,7 @@ In the unmodded game, a Random pick is sent to every player as "Random", and eac
 
 Your own screen keeps showing Random until the run starts and the reveal plays. Other players may see your pick after you ready up as a client.
 
-When some characters are unticked, the pick uses its own roll instead of the run seed, and it never touches the game's seeded random number generators.
+When some characters are unchecked, the pick uses its own roll instead of the run seed, and it never touches the game's seeded random number generators.
 
 ## Build and install
 
