@@ -1,24 +1,24 @@
-Tired of rolling a character you don't feel like playing? [b]Random Select Minus[/b] adds a tickbox under every character portrait. [b]Random[/b] only picks from the characters you leave ticked.
+Tired of rolling a character you don't feel like playing? [b]Random Select Minus[/b] adds a checkbox under every character portrait. [b]Random[/b] only picks from the characters you leave checked.
 
 [h2]Features[/h2]
 [list]
-[*]A tickbox under each portrait on the character select screen, in the game's own style.
-[*]Works with the [b]Random[/b] portrait in Standard and Blitz runs.
-[*]Adds a [b]Random[/b] portrait to Custom Runs, which normally don't have one. The [b]Randomize[/b] button there follows your ticks too.
+[*]A checkbox under each portrait on the character select screen, in the game's own style.
+[*]Works with the [b]Random[/b] portrait in Standard, Blitz, and Custom runs.
+[*]Adds a [b]Random[/b] portrait to Custom Runs, which normally don't have one. The [b]Randomize[/b] button there follows your checks too.
 [*]Your pick stays a mystery: the screen keeps showing Random until the run starts and the reveal plays, just like the unmodded game.
-[*]Your ticks are saved between sessions.
-[*]With everything ticked, the game behaves exactly as unmodded.
+[*]Your checks are saved between sessions.
+[*]With everything checked, the game behaves exactly as unmodded.
 [/list]
 
 [h2]Multiplayer[/h2]
-Works in multiplayer, and [b]other players don't need the mod[/b]. It's marked as not affecting gameplay, so players without it can still join you.
+Works in multiplayer, and [b]other players don't need the mod[/b]. It does not effect gameplay, so players without it can still join you.
 
 Your Random is turned into a normal character choice before the run starts, so every player's game agrees on who you're playing. As a client, the other players may see your character after you press Ready. Your own screen keeps showing Random until the run starts.
 
 [h2]Notes[/h2]
 [list]
-[*]When some characters are unticked, Random rolls separately from the run seed, so a set seed won't always give the same character. The rest of the run (map, cards and so on) still follows the seed as normal.
-[*]Mouse only for now: a controller can't reach the tickboxes.
+[*]When some characters are unchecked, Random rolls separately from the run seed, so a set seed won't always give the same character. The rest of the run (map, cards and so on) still follows the seed as normal.
+[*]Mouse only for now: a controller can't reach the checkboxes.
 [/list]
 
 Source code: [url=https://github.com/tombo-yuuko/Random-Select-Minus]github.com/tombo-yuuko/Random-Select-Minus[/url]
