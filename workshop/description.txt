@@ -11,7 +11,7 @@ Tired of rolling a character you don't feel like playing? [b]Random Select Minus
 [/list]
 
 [h2]Multiplayer[/h2]
-Works in multiplayer, and [b]other players don't need the mod[/b]. It does not effect gameplay, so players without it can still join you.
+Works in multiplayer, and [b]other players don't need the mod[/b]. It does not affect gameplay, so players without it can still join you.
 
 Your Random is turned into a normal character choice before the run starts, so every player's game agrees on who you're playing. As a client, the other players may see your character after you press Ready. Your own screen keeps showing Random until the run starts.
 
