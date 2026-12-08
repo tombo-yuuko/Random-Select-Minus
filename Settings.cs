@@ -11,25 +11,23 @@ namespace RandomSelectMinus;
 /// <summary>
 /// Remembers which characters are unchecked (excluded from Random). Stores exclusions rather than
 /// inclusions so that characters added by future patches or mods default to checked.
-/// Saved as plain text, one character id per line. Not .json: the game reads every .json in a mod
-/// folder as a mod manifest.
+/// Saved as plain text, one character id per line, in the game's user data folder
+/// (%APPDATA%\SlayTheSpire2\mod_configs\RandomSelectMinus.cfg), not next to the DLL: Steam owns the
+/// Workshop folder and may replace it on update or verify, which would reset everyone's ticks.
 /// </summary>
 internal static class Settings
 {
-    private const string FileName = "excluded_characters.cfg";
-
     private static readonly HashSet<string> Excluded = new(StringComparer.Ordinal);
 
-    private static string FilePath
+    private static string FilePath => Path.Combine(OS.GetUserDataDir(), "mod_configs", ModEntry.Id + ".cfg");
+
+    /// <summary>Where 1.0.0-1.1.0 kept the file: next to the mod's DLL.</summary>
+    private static string? LegacyFilePath
     {
         get
         {
             string? dir = Path.GetDirectoryName(typeof(Settings).Assembly.Location);
-            if (string.IsNullOrEmpty(dir))
-            {
-                dir = Path.Combine(OS.GetUserDataDir(), ModEntry.Id);
-            }
-            return Path.Combine(dir, FileName);
+            return string.IsNullOrEmpty(dir) ? null : Path.Combine(dir, "excluded_characters.cfg");
         }
     }
 
@@ -64,13 +62,26 @@ internal static class Settings
 
     public static void Load()
     {
+        if (File.Exists(FilePath))
+        {
+            ReadInto(FilePath);
+            return;
+        }
+
+        // One-time migration from the old next-to-the-DLL location. The old file is left in place;
+        // it's ignored from now on.
+        if (LegacyFilePath is { } legacy && File.Exists(legacy) && ReadInto(legacy))
+        {
+            Save();
+            Log.Info($"[{ModEntry.Id}] Moved settings from {legacy} to {FilePath}.");
+        }
+    }
+
+    private static bool ReadInto(string path)
+    {
         try
         {
-            if (!File.Exists(FilePath))
-            {
-                return;
-            }
-            foreach (string line in File.ReadAllLines(FilePath))
+            foreach (string line in File.ReadAllLines(path))
             {
                 string id = line.Trim();
                 if (id.Length > 0 && !id.StartsWith('#'))
@@ -78,10 +89,12 @@ internal static class Settings
                     Excluded.Add(id);
                 }
             }
+            return true;
         }
         catch (Exception ex)
         {
-            Log.Error($"[{ModEntry.Id}] Failed to read {FilePath}: {ex}");
+            Log.Error($"[{ModEntry.Id}] Failed to read {path}: {ex}");
+            return false;
         }
     }
 

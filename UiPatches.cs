@@ -5,10 +5,12 @@ using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Multiplayer.Game.Lobby;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens.Blitz;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.Sts2.Core.Nodes.Screens.CustomRun;
+using MegaCrit.Sts2.Core.Runs;
 
 namespace RandomSelectMinus;
 
@@ -151,16 +153,112 @@ internal static class BlitzScreenPatches
 }
 
 /// <summary>
-/// Custom Run has no Random portrait; its Randomize button picks a character immediately (local only,
-/// so already multiplayer-safe). Filter that pick the same way.
+/// Custom Run has no Random portrait in the base game, so we add one. Selecting it puts the lobby on
+/// RandomCharacter exactly like the Standard screen does, so the existing LobbyPatches resolve it the
+/// same way (filtered, multiplayer-safe, hidden until the run starts). The screen's Randomize button,
+/// which picks a character immediately, is filtered too.
 /// </summary>
 [HarmonyPatch(typeof(NCustomRunScreen))]
 internal static class CustomRunScreenPatches
 {
+    private const string RandomButtonName = "RandomSelectMinusRandom";
+    private const string ButtonScene = "res://scenes/screens/char_select/char_select_button.tscn";
+
+    private static readonly AccessTools.FieldRef<NCustomRunScreen, NCharacterSelectButton?> SelectedButton =
+        AccessTools.FieldRefAccess<NCustomRunScreen, NCharacterSelectButton?>("_selectedButton");
+
     [HarmonyPostfix]
     [HarmonyPatch("InitCharacterButtons")]
-    private static void InitPostfix(Control ____charButtonContainer) =>
-        Checkboxes.Attach(____charButtonContainer, randomButton: null, skipLocked: true, visible: true);
+    private static void InitPostfix(NCustomRunScreen __instance, Control ____charButtonContainer)
+    {
+        NCharacterSelectButton? random = AddRandomButton(__instance, ____charButtonContainer);
+        Checkboxes.Attach(____charButtonContainer, random, skipLocked: true, visible: true);
+    }
+
+    private static NCharacterSelectButton? AddRandomButton(NCustomRunScreen screen, Control container)
+    {
+        if (container.GetNodeOrNull(RandomButtonName) != null)
+        {
+            return container.GetNode<NCharacterSelectButton>(RandomButtonName);
+        }
+        var scene = ResourceLoader.Load<PackedScene>(ButtonScene);
+        if (scene == null)
+        {
+            Log.Error($"[{ModEntry.Id}] Couldn't load {ButtonScene}; no Random portrait in Custom Run.");
+            return null;
+        }
+
+        var random = scene.Instantiate<NCharacterSelectButton>();
+        random.Name = RandomButtonName;
+        container.AddChild(random); // container is ready, so the button's _Ready runs here
+        random.InitAsRandom(screen);
+        if (random.IsLocked)
+        {
+            // Like Standard: Random needs every character unlocked. (Vanilla resolves it from all of them.)
+            container.RemoveChild(random);
+            random.QueueFree();
+            return null;
+        }
+
+        // Slot it into left/right controller navigation after the last character.
+        var chars = Checkboxes.Buttons(container).Where(b => b != random).ToList();
+        if (chars.Count > 0)
+        {
+            NCharacterSelectButton last = chars[^1];
+            last.FocusNeighborRight = random.GetPath();
+            random.FocusNeighborLeft = last.GetPath();
+            random.FocusNeighborTop = last.FocusNeighborTop;
+        }
+        random.FocusNeighborRight = random.GetPath();
+        random.FocusNeighborBottom = random.GetPath();
+        return random;
+    }
+
+    /// <summary>
+    /// Selecting Random: same as vanilla SelectCharacter minus the character select sound, which doesn't
+    /// exist for Random (the Standard screen skips it too).
+    /// </summary>
+    [HarmonyPrefix]
+    [HarmonyPatch(nameof(NCustomRunScreen.SelectCharacter))]
+    private static bool SelectCharacterPrefix(NCustomRunScreen __instance, NCharacterSelectButton charSelectButton,
+        Control ____charButtonContainer, StartRunLobby? ____lobby, NCustomGameModeDropdown ____gameModeDropdown)
+    {
+        if (!charSelectButton.IsRandom || ____lobby == null)
+        {
+            return true;
+        }
+        SelectedButton(__instance) = charSelectButton;
+        foreach (NCharacterSelectButton other in Checkboxes.Buttons(____charButtonContainer))
+        {
+            if (other != charSelectButton)
+            {
+                other.Deselect();
+            }
+        }
+        ____lobby.SetLocalCharacter(charSelectButton.Character);
+        ____gameModeDropdown.FocusNeighborBottom = charSelectButton.GetPath();
+        return false;
+    }
+
+    /// <summary>
+    /// Dread runs can't take a Random character (the game throws), so hide the portrait in Dread and
+    /// move anyone sitting on it to a real character. Runs on host and clients.
+    /// </summary>
+    [HarmonyPostfix]
+    [HarmonyPatch(nameof(NCustomRunScreen.GameModeChanged))]
+    private static void GameModeChangedPostfix(Control ____charButtonContainer, StartRunLobby? ____lobby)
+    {
+        if (____lobby == null || ____charButtonContainer.GetNodeOrNull<NCharacterSelectButton>(RandomButtonName) is not { } random)
+        {
+            return;
+        }
+        bool allowed = ____lobby.GameMode != GameMode.Dread;
+        random.Visible = allowed;
+        if (!allowed && random.IsSelected)
+        {
+            Checkboxes.Buttons(____charButtonContainer).FirstOrDefault(b => !b.IsRandom && !b.IsLocked)?.Select();
+        }
+    }
 
     [HarmonyPrefix]
     [HarmonyPatch("RandomizeLocalCharacter")]
